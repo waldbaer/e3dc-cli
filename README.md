@@ -264,7 +264,7 @@ Extended configuration settings (see [chapter 'configuration' of python-e3dc](ht
 ### All Available Parameters and Configuration Options
 Details about all available options:
 ```
-Usage: e3dc-cli [-h] [--version] [-c CONFIG] [-o OUTPUT] [--connection.type {local,web}] [--connection.address ADDRESS] [--connection.user USER]
+Usage: e3dc-cli [-c CONFIG] [-o OUTPUT] [--connection.type {local,web}] [--connection.address ADDRESS] [--connection.user USER]
                 [--connection.password PASSWORD] [--connection.rscp_password RSCP_PASSWORD] [--connection.serial_number SERIAL_NUMBER]
                 [-q [{static_system,live,live_system,live_powermeter,live_battery,live_inverter,live_wallbox,history_today,history_yesterday,history_week,history_previous_week,history_month,history_previous_month,history_year,history_previous_year,history_total} ...]]
                 [--set.power_limits.enable {true,false}] [--set.power_limits.max_charge MAX_CHARGE]

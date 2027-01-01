@@ -2,7 +2,8 @@
 
 # ---- Imports ----
 import sys
-from typing import Any, Dict, List
+from argparse import Action
+from typing import Any, Dict, Iterable, List
 
 from jsonargparse import ArgumentParser, DefaultHelpFormatter
 from pydantic import SecretStr
@@ -19,6 +20,23 @@ from .query import QueryType
 
 class E3DCCliHelpFormatter(DefaultHelpFormatter, RawTextRichHelpFormatter):
     """Custom CLI help formatter: Combined DefaultHelpFormatter and RichHelpFormatter."""
+
+    def _format_usage(self, usage: str | None, actions: Iterable[Action], *args: object, **kwargs: object) -> str:
+        """Format the usage.
+
+        RichHelpFormatter passes the actions as tuple, but DefaultHelpFormatter (jsonargparse >= 4.44.0) fails with any
+        other sequence type than list.
+
+        Arguments:
+            usage: Optional user-defined usage text.
+            actions: The actions shown in the usage.
+            *args: Further positional arguments passed to the base formatters.
+            **kwargs: Further keyword arguments passed to the base formatters.
+
+        Returns:
+            str: The formatted usage.
+        """
+        return super()._format_usage(usage, list(actions), *args, **kwargs)
 
 
 def parse_config(prog: str, version: str, copy_right: str, author: str, arg_list: list[str] | None = None) -> Dict:
