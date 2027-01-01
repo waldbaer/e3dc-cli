@@ -36,7 +36,31 @@ jobs:
         run: |
           pdm run lint
 
-      # Runtime tests require E3/DC hardware... Therefore disabled
-      #- name: Run Tests
-      #  run: |
-      #    pdm run tests
+  # Only tests without E3/DC hardware (e.g. --help, invalid arguments, unit tests).
+  # All other tests require a real E3/DC system and must be executed locally: pdm run tests
+  offline_tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python PDM
+        uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          pdm install --dev
+
+      - name: Create empty default config
+        run: |
+          echo '{}' > config.json
+
+      - name: Run Offline Tests
+        run: |
+          pdm run tests --no-cov -k "test_general or test_ut"
