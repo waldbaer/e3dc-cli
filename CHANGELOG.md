@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixes & Improvements
+- History queries without any available data no longer abort all queries. All measured values are `null` instead.
+  Example: `history_year` executed exactly at new year 0:00.
+- Fix `history_year` and `history_previous_year` in leap years. The 31st December was missing.
+
 ## [1.0.5] - 2026-01-09
 
 ### Breaking Changes
