@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.5] - 2026-01-09
+
+### Breaking Changes
+- Python minimum version increased from 3.9 to 3.10 ([#26](https://github.com/waldbaer/e3dc-cli/pull/26))
+
+### Dependencies (Productive)
+- Bump pye3dc from 0.9.3 to 0.10.0 ([#26](https://github.com/waldbaer/e3dc-cli/pull/26))
+
+### Dependencies (Dev)
+- Bump ruff from 0.14.3 to 0.14.10 ([#22](https://github.com/waldbaer/e3dc-cli/pull/22))
+- Bump mkdocs-material from 9.6.22 to 9.7.1 ([#23](https://github.com/waldbaer/e3dc-cli/pull/23))
+- Bump pydantic from 2.12.3 to 2.12.5 ([#24](https://github.com/waldbaer/e3dc-cli/pull/24))
+
 ## [1.0.4] - 2025-11-01
 
 ### Dependencies (only productive)
