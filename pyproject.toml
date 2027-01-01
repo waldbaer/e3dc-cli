@@ -28,7 +28,7 @@ lint = [
 ]
 pytest = [
     "pytest-cov==7.1.0",
-    "pytest-mock==3.15.1",
+    "pytest-mock==3.17.0",
 ]
 
 [project.urls]
