@@ -3,12 +3,13 @@
 # ---- Imports ----
 import datetime
 import time
-from calendar import monthrange
+from calendar import isleap, monthrange
 from enum import Enum
 from sqlite3.dbapi2 import Timestamp
 from typing import Dict
 
 from dateutil.relativedelta import relativedelta
+from e3dc import CommunicationError, SendError
 from tzlocal import get_localzone
 
 from .connection import E3DC
@@ -18,9 +19,28 @@ from .connection import E3DC
 DAYS_IN_A_WEEK = 7
 HOURS_IN_A_DAY = 24
 DAYS_IN_A_YEAR = 365
+DAYS_IN_A_LEAP_YEAR = 366
 
 RSCP_ATTRIB_POWER_SAVE_ENABLED = "powerSaveEnabled"
 KEEP_ALIVE = True
+
+# Error reply of the E3/DC system if the database has no data for the requested time range.
+RSCP_ERROR_NO_HISTORY_DATA = "UNKNOWN"
+
+# Measured values provided by all history queries
+HISTORY_VALUE_KEYS = [
+    "autarky",
+    "bat_power_in",
+    "bat_power_out",
+    "consumed_production",
+    "consumption",
+    "grid_power_in",
+    "grid_power_out",
+    "stateOfCharge",
+    "solarProduction",
+    "pm0Production",
+    "pm1Production",
+]
 
 current_timezone = get_localzone()
 
@@ -241,10 +261,12 @@ def run_history_query_year(e3dc: E3DC, past_years_from_now: int = 0) -> Dict:
     request_date -= relativedelta(years=past_years_from_now)
 
     # Workaround for https://github.com/fsantini/python-e3dc/issues/67 is not necessary for year-based query
+
+    days_in_selected_year = DAYS_IN_A_LEAP_YEAR if isleap(request_date.year) else DAYS_IN_A_YEAR
     return query_history_database(
         e3dc,
         start_timestamp=get_start_timestamp(request_date),
-        timespan_seconds=hours_to_seconds(DAYS_IN_A_YEAR * HOURS_IN_A_DAY),
+        timespan_seconds=hours_to_seconds(days_in_selected_year * HOURS_IN_A_DAY),
     )
 
 
@@ -277,6 +299,9 @@ def run_history_query_total(e3dc: E3DC) -> Dict:
 def query_history_database(e3dc: E3DC, start_timestamp: Timestamp, timespan_seconds: int) -> Dict:
     """Query historic data from the database.
 
+    The system has no data for time ranges which have just begun (e.g. current year at 1st January 0:00) or which are
+    before its installation. In this case all measured values of the result are None.
+
     Arguments:
         e3dc: The E3/DC library instance for communication with the system.
         start_timestamp: UNIX timestamp from where the database data should be collected
@@ -284,12 +309,27 @@ def query_history_database(e3dc: E3DC, start_timestamp: Timestamp, timespan_seco
 
     Returns:
         Dict: Dictionary with the query result.
+
+    Raises:
+        SendError: If the communication with the system failed.
     """
-    return e3dc.get_db_data_timestamp(
-        startTimestamp=start_timestamp,
-        timespanSeconds=timespan_seconds,
-        keepAlive=KEEP_ALIVE,
-    )
+    try:
+        return e3dc.get_db_data_timestamp(
+            startTimestamp=start_timestamp,
+            timespanSeconds=timespan_seconds,
+            keepAlive=KEEP_ALIVE,
+        )
+    except SendError as e:
+        # The library raises SendError for error replies and for connection problems.
+        # Only the causing CommunicationError contains the error replied by the system.
+        cause = e.__context__
+        if not (isinstance(cause, CommunicationError) and cause.args == (RSCP_ERROR_NO_HISTORY_DATA,)):
+            raise
+        return {
+            **dict.fromkeys(HISTORY_VALUE_KEYS),
+            "startTimestamp": start_timestamp,
+            "timespanSeconds": timespan_seconds,
+        }
 
 
 def get_start_timestamp(date_time: datetime) -> int:
