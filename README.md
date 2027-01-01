@@ -30,7 +30,6 @@ and control via command-line parameters or a JSON configuration file.
     * **Month**: Current month and previous month
     * **Year**: Current year and previous year
     * **Total**: All-time historical data
-  * All measured values are `null` if the system has no data for the requested time range (e.g. current year on 1st January at 0:00)
 * Modify Configuration
   * **Power Limits**: Set max. charge / discharge and lower charge / discharge limits
   * **Power Save**: Enable / Disable PowerSave mode of the inverter
