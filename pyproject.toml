@@ -11,7 +11,7 @@ dependencies = [
     "pye3dc==0.10.0",
     "tzlocal==5.4.4",
     "jsonargparse==4.55.0",
-    "rich-argparse==1.7.2",
+    "rich-argparse==1.8.0",
     "pydantic==2.13.4",
 ]
 
